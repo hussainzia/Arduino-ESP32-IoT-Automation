@@ -1,0 +1,109 @@
+name: Compile Sketches
+
+# Builds every sketch with the real Arduino / ESP32 toolchains,
+# so broken code is caught before students download it.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compile:
+    name: ${{ matrix.board.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        board:
+          - name: Arduino UNO
+            fqbn: arduino:avr:uno
+            platforms: |
+              - name: arduino:avr
+            sketch-paths: |
+              - 01_Module_Guides/01_Ultrasonic_HC-SR04
+              - 01_Module_Guides/02_IR_Sensor
+              - 01_Module_Guides/03_Servo_Motor
+              - 01_Module_Guides/04_DHT11_DHT22
+              - 01_Module_Guides/05_LCD_16x2_I2C
+              - 01_Module_Guides/06_OLED_SSD1306
+              - 01_Module_Guides/07_RFID_RC522
+              - 01_Module_Guides/08_Keypad_4x4
+              - 01_Module_Guides/09_PIR_Motion_Sensor
+              - 01_Module_Guides/10_MQ2_Gas_Sensor
+              - 01_Module_Guides/11_Soil_Moisture_Sensor
+              - 01_Module_Guides/12_Relay_Module
+              - 01_Module_Guides/13_Buzzer_Melody
+              - 01_Module_Guides/14_Joystick_Module
+              - 01_Module_Guides/15_Stepper_28BYJ48
+              - 01_Module_Guides/16_MPU6050_Accel_Gyro
+              - 01_Module_Guides/17_RTC_DS3231
+              - 01_Module_Guides/18_GPS_NEO6M
+              - 01_Module_Guides/19_HX711_Load_Cell
+              - 01_Module_Guides/20_WS2812B_NeoPixel
+              - 01_Module_Guides/21_DFPlayer_Mini_MP3
+              - 01_Module_Guides/22_TCS3200_Color_Sensor
+              - 03_Smart_Automation/01_Smart_Street_Light
+              - 03_Smart_Automation/02_Smart_Dustbin
+              - 03_Smart_Automation/03_Automatic_Plant_Watering_LCD
+              - 03_Smart_Automation/04_RFID_Door_Lock_Master_Card
+              - 03_Smart_Automation/05_Keypad_Password_Door_Lock
+              - 03_Smart_Automation/06_Smart_Parking_System
+              - 03_Smart_Automation/07_Automatic_Hand_Sanitizer
+              - 03_Smart_Automation/08_Water_Level_Controller_LCD
+              - 03_Smart_Automation/09_Gas_Leak_Safety_System
+              - 03_Smart_Automation/10_Temperature_Controlled_Fan
+              - 03_Smart_Automation/11_Home_Security_Alarm
+              - 03_Smart_Automation/12_Double_Clap_Switch
+              - 04_Intelligent_Systems/01_Ultrasonic_Radar/Radar_Arduino
+              - 04_Intelligent_Systems/02_Density_Based_Traffic_Light
+              - 04_Intelligent_Systems/03_Color_Sorting_Machine
+              - 04_Intelligent_Systems/04_RFID_Attendance_System
+              - 04_Intelligent_Systems/05_Smart_Blind_Stick
+              - 04_Intelligent_Systems/06_Dual_Axis_Solar_Tracker
+              - 04_Intelligent_Systems/07_Automatic_Railway_Gate
+          - name: ESP32
+            fqbn: esp32:esp32:esp32
+            platforms: |
+              - name: esp32:esp32
+                source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+            sketch-paths: |
+              - 01_Module_Guides/23_ESP32_WiFi_Web_Server_Basics
+              - 02_IoT_Projects/01_IoT_Weather_Station
+              - 02_IoT_Projects/02_WiFi_Home_Automation_4_Relays
+              - 02_IoT_Projects/03_Blynk_Home_Automation
+              - 02_IoT_Projects/04_Telegram_Bot_Home_Control
+              - 02_IoT_Projects/05_ThingSpeak_Cloud_Data_Logger
+              - 02_IoT_Projects/06_MQTT_Smart_Light
+              - 02_IoT_Projects/07_IoT_Smart_Plant_Watering
+              - 02_IoT_Projects/08_PIR_Security_Telegram_Alert
+              - 02_IoT_Projects/09_IoT_Air_Quality_Monitor
+              - 02_IoT_Projects/10_IoT_Water_Tank_Monitor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: ${{ matrix.board.fqbn }}
+          platforms: ${{ matrix.board.platforms }}
+          sketch-paths: ${{ matrix.board.sketch-paths }}
+          enable-warnings-report: true
+          libraries: |
+            - name: Servo
+            - name: Stepper
+            - name: DHT sensor library
+            - name: Adafruit Unified Sensor
+            - name: LiquidCrystal I2C
+            - name: Adafruit SSD1306
+            - name: Adafruit GFX Library
+            - name: Adafruit BusIO
+            - name: MFRC522
+            - name: Keypad
+            - name: RTClib
+            - name: TinyGPSPlus
+            - name: HX711 Arduino Library
+            - name: Adafruit NeoPixel
+            - name: DFRobotDFPlayerMini
+            - name: Blynk
+            - name: UniversalTelegramBot
+            - name: ArduinoJson
+            - name: PubSubClient
