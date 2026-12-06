@@ -70,6 +70,8 @@ Keypad keypad = Keypad(makeKeymap(keys), rowPins, colPins, ROWS, COLS);
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 Servo lock;
+// DEMO CODE ONLY: change this before fitting the lock to a real door, because this code is public on GitHub.
+// Use 6+ digits. Do not commit your real code.
 String password = "1234";
 String input = "";
 int wrongTries = 0;
